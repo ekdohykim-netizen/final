@@ -1,317 +1,698 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>고쳐 쓰기 코치</title>
-<meta name="claude:search" content="중학생을 위한 영어 쓰기 고쳐쓰기 연습 앱입니다. 학습자가 짧은 과업 글을 쓰면 내용 피드백과 언어 형식 피드백을 단계별 힌트로 받아 스스로 고쳐 쓰고, 마지막에 초고와 최종 글을 비교합니다. 파란 띠와 형광펜 노란색, 빨간 물결 밑줄로 첨삭 노트처럼 보입니다. 과정 중심 쓰기, 간접 교정 피드백 도구입니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<title>영어 쓰기 연습장</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11132a);--ink:light-dark(#16183a,#eef0ff);--soft:light-dark(#5a5e85,#aab0dd);--card:light-dark(#f3f4ff,#1b1e3d);--line:light-dark(#dcdff3,#30345e);--blue:light-dark(#2a3fd6,#1d2aa0);--hi:light-dark(#2a3fd6,#9aa6ff);--mark:#ffd84a;--red:light-dark(#d92f40,#ff6b78);--ok:light-dark(#1d7a52,#5fd39c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;padding:8px 16px;border:2px solid var(--blue);background:var(--bg);color:var(--ink)}
-button.go{background:var(--blue);color:#fff}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-textarea{width:100%;min-height:180px;font:17px/1.7 "Noto Sans KR",sans-serif;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);resize:vertical}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#212529; --sub:#5c636a; --line:#dee2e6; --main:#3b5bdb; --main2:#edf2ff; --ok:#2b8a3e; --warn:#e8590c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { background:var(--main); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:1.25rem; margin:0; cursor:pointer; }
+  header .task-name { opacity:.9; font-size:.95rem; }
+  main { max-width:1080px; margin:0 auto; padding:16px; }
+  .steps { display:flex; gap:6px; margin:4px 0 18px; flex-wrap:wrap; }
+  .steps div { flex:1; min-width:110px; text-align:center; padding:8px 6px; border-radius:10px; background:#e9ecef; color:#868e96; font-size:.9rem; font-weight:600; }
+  .steps div.done { background:#d3f9d8; color:var(--ok); }
+  .steps div.now { background:var(--main); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 6px; font-size:1.15rem; }
+  .card h3 { margin:0 0 8px; font-size:1rem; }
+  .muted { color:var(--sub); font-size:.92rem; }
+  .tasks { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .task { cursor:pointer; transition:transform .1s, box-shadow .1s; }
+  .task:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.08); }
+  .task .ic { font-size:2.2rem; }
+  .task .resume { display:inline-block; margin-top:8px; font-size:.82rem; color:var(--main); background:var(--main2); padding:2px 8px; border-radius:20px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { background:var(--main2); color:var(--main); padding:3px 10px; border-radius:20px; font-size:.88rem; font-weight:600; }
+  textarea { width:100%; min-height:190px; padding:14px; font-size:1.05rem; line-height:1.7; border:2px solid var(--line); border-radius:12px; font-family:inherit; resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--main); }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center; }
+  button { font-family:inherit; font-size:.98rem; padding:9px 16px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; }
+  button:hover { background:#f1f3f5; }
+  button.primary { background:var(--main); color:#fff; border-color:var(--main); }
+  button.primary:hover { background:#364fc7; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.small { font-size:.86rem; padding:5px 11px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .grid2 { grid-template-columns:1fr; } }
+  .el { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+  .el.ok { background:#ebfbee; border-color:#b2f2bb; }
+  .el .top { display:flex; align-items:center; gap:8px; font-weight:700; }
+  .hint { margin-top:8px; padding:8px 10px; border-radius:8px; background:#fff9db; font-size:.95rem; }
+  .hint b { display:inline-block; min-width:52px; }
+  .hint.ex { background:#e7f5ff; }
+  .msg { padding:10px 12px; border-radius:10px; margin-top:10px; font-weight:600; }
+  .msg.good { background:#d3f9d8; color:#2b8a3e; }
+  .msg.info { background:var(--main2); color:var(--main); }
+  .msg.warn { background:#fff4e6; color:#d9480f; }
+  .view { white-space:pre-wrap; font-size:1.08rem; line-height:2.1; padding:14px; border:2px dashed var(--line); border-radius:12px; background:#fcfcfd; min-height:80px; }
+  .view.stale { opacity:.45; }
+  .mk { cursor:pointer; text-decoration:underline wavy; text-decoration-thickness:2px; text-underline-offset:4px; border-radius:4px; padding:0 1px; }
+  .mk.short { padding:0 4px; }
+  .mk.sel { background:#fff3bf; }
+  .gap { display:inline-block; width:16px; height:1.2em; vertical-align:middle; border:2px dashed; border-radius:4px; margin-left:2px; cursor:pointer; }
+  .gap.sel { background:#fff3bf; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:.86rem; margin:8px 0; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-1px; background:var(--c); }
+  .panel { position:sticky; top:12px; }
+  .tag { display:inline-block; color:#fff; padding:2px 10px; border-radius:20px; font-size:.85rem; font-weight:700; }
+  .cmp { white-space:pre-wrap; font-size:1.05rem; line-height:2; padding:14px; border-radius:12px; border:1px solid var(--line); background:#fff; min-height:120px; }
+  .cmp .add { background:#b2f2bb; border-radius:3px; }
+  .cmp .del { color:#c92a2a; text-decoration:line-through; text-decoration-thickness:2px; background:#ffe3e3; border-radius:3px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat { text-align:center; background:var(--main2); border-radius:12px; padding:12px; }
+  .stat b { display:block; font-size:1.6rem; color:var(--main); }
+  .hide { display:none; }
+  footer { text-align:center; color:#adb5bd; font-size:.8rem; padding:20px; }
 </style>
 </head>
 <body>
-
-<style>
-header{background:var(--blue);color:#fff;padding:28px 0 22px}
-header h1{font-size:clamp(34px,6vw,50px)}
-header p{margin:6px 0 0;opacity:.9}
-.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding:0;list-style:none}
-.steps li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:rgb(255 255 255/.12);font-size:15px}
-.steps b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgb(255 255 255/.2);font-weight:700}
-.steps li.on{background:var(--mark);color:#16183a}.steps li.on b{background:#16183a;color:var(--mark)}
-.steps li.done b{background:#fff;color:var(--blue)}
-</style>
-<header>
-  <div class="wrap">
-    <h1>고쳐 쓰기 코치</h1>
-    <p>쓰고, 힌트를 보고, 내가 직접 고쳐요 · 중학교 1~2학년 영어 쓰기</p>
-    <ol class="steps" id="steps"></ol>
-  </div>
-</header>
-
-<style>
-main.wrap{padding:28px 20px 60px}
-.warn{background:var(--card);border-left:6px solid var(--red);padding:12px 16px;border-radius:10px;margin-top:12px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
-.task{background:var(--card);border-radius:18px;padding:20px;margin-bottom:18px}
-.task h2{font-size:28px;margin-bottom:6px}
-.task ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
-.task li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.lab{font-size:14px;color:var(--soft);margin:0 0 6px;font-weight:700}
-.fb{display:grid;gap:12px}
-.item{border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
-.item h3{font-size:20px;margin-bottom:6px}
-.item p{margin:6px 0}
-.lv{font-size:13px;font-weight:700;color:var(--hi);margin-right:6px}
-.ex{font-style:italic;background:color-mix(in srgb,var(--mark) 45%,transparent);padding:2px 6px;border-radius:6px}
-.good{color:var(--ok);font-weight:700}
-.marked{font-size:18px;line-height:2.1;padding:16px;border:2px dashed var(--line);border-radius:14px;white-space:pre-wrap}
-.err{min-height:0;padding:0 2px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-decoration:underline wavy var(--red);text-underline-offset:5px;text-decoration-thickness:2px}
-.err.on{background:color-mix(in srgb,var(--mark) 65%,transparent)}
-.cmp{font-size:17px;line-height:1.9;padding:16px;border-radius:14px;background:var(--card);white-space:pre-wrap}
-.add{background:color-mix(in srgb,var(--mark) 70%,transparent);border-radius:4px;padding:0 2px}
-.del{text-decoration:line-through;color:var(--red)}
-.stats{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
-.stats div{background:var(--card);border-radius:14px;padding:12px 18px}
-.stats b{display:block;font:40px/1 Jua,sans-serif;color:var(--hi)}
-.small{font-size:13px;color:var(--soft)}
-</style>
-<main class="wrap">
-  <section id="view"></section>
-  <p class="small" style="margin-top:28px">과업과 예시 초고는 연습용으로 만든 샘플입니다. 피드백은 미리 정해 둔 규칙으로 만들어지며, 규칙에 없는 오류는 찾지 못할 수 있어요.</p>
+<header><h1 onclick="App.home()">✏️ 영어 쓰기 연습장</h1><span class="task-name" id="taskName"></span></header>
+<main>
+  <div class="steps" id="steps"></div>
+  <div id="screen"></div>
 </main>
+<footer>힌트를 보고 스스로 고쳐 쓰는 연습장이에요. 쓴 글은 이 컴퓨터(브라우저)에만 저장돼요.</footer>
 
 <script>
-/*ENGINE*/
-const TASKS=[
- {t:'주말 계획 소개하기',p:'친구에게 이번 주말 계획을 소개하는 글을 영어로 3~5문장 써 보세요.',future:true,
-  s:'This weekend I go to the park. I play soccer. It will fun.',
-  pts:[
-   {n:'무엇을 하는지',re:/\b(play|go|visit|watch|read|study|eat|meet|ride|swim|cook|see|clean|draw|make|shop|walk|travel|bake|practice|do|have|help|stay)/i,
-    q:'주말에 무엇을 할지 썼나요?',c:"play, visit, watch처럼 동작을 나타내는 낱말로 할 일을 써 보세요.",x:'I will visit my grandmother.'},
-   {n:'누구와 하는지',re:/\bwith\b|\balone\b|\bby myself\b/i,
-    q:'누구와 함께하는지 썼나요?',c:"'with'를 써서 함께하는 사람을 넣어 보세요.",x:'I will play soccer with my friends.'},
-   {n:'언제 하는지',re:/\b(saturday|sunday|morning|afternoon|evening|night|noon|o'clock|at\s+\d|\d{1,2}\s*(am|pm|a\.m\.|p\.m\.))/i,
-    q:'정확히 언제 하는지 썼나요?',c:"'on Saturday', 'in the afternoon'처럼 요일이나 때를 넣어 보세요.",x:'On Saturday morning, I will go to the park.'},
-   {n:'왜 하는지 또는 기대되는 점',re:/\b(because|so|excited|exciting|fun|happy|can't wait|cannot wait|looking forward|love|great|enjoy|interesting)\b/i,
-    q:'왜 그 일을 하는지, 또는 무엇이 기대되는지 썼나요?',c:"'because'나 'I'm excited'로 이유나 기분을 덧붙여 보세요.",x:"I'm excited because I love soccer."}
-  ]},
- {t:'친구에게 부탁하기',p:'친구에게 물건을 빌려 달라고 부탁하는 짧은 메시지를 영어로 3~5문장 써 보세요.',future:false,
-  s:'Hi Minsu. Can you lends me your science book? I lost my book.',
-  pts:[
-   {n:'무엇을 부탁하는지',re:/\b(can|could|would|will)\s+you\b|\bplease\b|\b(lend|borrow)/i,
-    q:'무엇을 부탁하는지 분명히 썼나요?',c:"'Can you lend me ~?'처럼 부탁하는 문장을 써 보세요.",x:'Can you lend me your umbrella?'},
-   {n:'왜 필요한지',re:/\b(because|so|lost|forgot|forget|need|needs|don't have|do not have|broke|broken|left)\b/i,
-    q:'왜 그 물건이 필요한지 썼나요?',c:"'because'를 써서 필요한 이유를 알려 주세요.",x:'I need it because I lost mine.'},
-   {n:'언제 돌려줄지',re:/\b(return|give\s+(it\s+)?back|bring\s+(it\s+)?back)/i,
-    q:'언제 돌려줄지 썼나요?',c:"'give it back'과 요일이나 날짜를 함께 써 보세요.",x:'I will give it back on Friday.'},
-   {n:'고마운 마음',re:/\b(thank|thanks|appreciate)/i,
-    q:'친구에게 고마운 마음을 표현했나요?',c:'부탁하는 글은 고마움을 전하며 끝내면 좋아요.',x:'Thank you so much!'}
-  ]},
- {t:'좋아하는 음식 소개하기',p:'내가 좋아하는 음식과 그 이유를 영어로 3~5문장 써 보세요.',future:false,
-  s:'My favorite food is pizza. Because it is delicious. I eat it every weekends.',
-  pts:[
-   {n:'어떤 음식인지',re:/\bfav[a-z]*\s+food\b|\bi\s+(really\s+)?(like|love)\b/i,
-    q:'어떤 음식을 좋아하는지 썼나요?',c:"'My favorite food is ~.'로 시작해 보세요.",x:'My favorite food is kimchi fried rice.'},
-   {n:'좋아하는 이유 두 가지',count:/\b(delicious|tasty|sweet|spicy|salty|healthy|cheap|easy|soft|crispy|crunchy|yummy|warm|cheesy|fresh|juicy|filling|good for|makes me)\b/gi,
-    q:'좋아하는 이유를 두 가지 썼나요?',c:"'Also,'를 써서 두 번째 이유를 더해 보세요.",x:'Also, it is healthy.'},
-   {n:'언제 먹는지',re:/\b(every|weekends?|birthday|lunch|dinner|breakfast|sometimes|often|always|usually|when|after school|on\s+(mon|tues|wednes|thurs|fri|satur|sun)days?)\b/i,
-    q:'그 음식을 언제 먹는지 썼나요?',c:"'for lunch', 'on Sundays'처럼 먹는 때를 넣어 보세요.",x:'I eat it for dinner on Fridays.'},
-   {n:'친구에게 추천하는 말',re:/\b(try|recommend|you should|you will (like|love)|you'll (like|love)|why don't you|let's)\b/i,
-    q:'친구에게 추천하는 말을 썼나요?',c:"'You should try it!'처럼 권하는 문장으로 마무리해 보세요.",x:'You should try it someday!'}
-  ]}
+/* ===== 과업 데이터 ===== */
+const TASKS = [
+  {
+    id: 'weekend', icon: '🗓️', title: '주말 계획 소개',
+    desc: '이번 주말에 무엇을 할지 친구에게 소개해 봐요.',
+    guide: '4~6문장으로 써 봐요. 언제, 무엇을, 어디서, 누구와 할지, 그리고 기분이나 이유를 넣어요.',
+    draft: 'this weekend, i am going to go to the park. I will plays badminton there. On sunday, I going to visit the science museum. I will eat lunch at a resturant near the museum',
+    elements: [
+      { id: 'when', name: '언제', re: [/\b(weekend|weekand|saturday|saterday|satuday|sunday|sundey|tomorrow|tomorow|tommorow|tonight|morning|afternoon|evening|night|o'clock)\b|\d+\s?(am|pm)\b/i],
+        hints: ['언제 할 거예요?', '요일(Saturday, Sunday)이나 때(in the morning)를 나타내는 말을 넣어 봐요.', 'On Saturday morning, I will ride my bike.'] },
+      { id: 'what', name: '무엇을', re: [/\bwill\b|'ll\b|\bgoing to\b|\bplan(s|ning)? to\b|\bwants? to\b|\bwould like to\b|\bhope to\b/i],
+        hints: ['주말에 무슨 일을 할 거예요?', 'will이나 be going to 뒤에 하고 싶은 일을 써 봐요.', 'I am going to bake cookies.'] },
+      { id: 'where', name: '어디서', re: [/\b(park|museum|musium|library|libary|mall|beach|cinema|theater|theatre|zoo|pool|house|home|restaurant|resturant|cafe|market|store|shop|mountain|river|lake|sea|stadium|gym|field|school|playground|church|camp|aquarium|busan|seoul|jeju|city|town|village|farm|downtown)\b/i],
+        hints: ['어디에서 할 거예요?', 'at, in, to 뒤에 장소 이름을 넣어 봐요.', 'We will have a picnic at the park.'] },
+      { id: 'with', name: '누구와', re: [/\bwith\s+(my|our|his|her|the|a|some|two|three)?\s*(family|friend|friends|freind|freinds|mom|mother|dad|father|parents|brother|brothers|sister|sisters|cousin|cousins|grandma|grandpa|grandmother|grandfather|grandparents|uncle|aunt|classmate|classmates|team|teammates|dog|puppy|cat|teacher)\b|\btogether\b|\btogeter\b|\balone\b|\bby myself\b|\bwith (him|her|them|me|us)\b/i, /\bwith [A-Z][a-z]+/],
+        hints: ['누구랑 같이 해요?', 'with를 써서 함께하는 사람을 넣어 봐요. 혼자라면 alone을 써도 돼요.', 'I will go there with my cousin.'] },
+      { id: 'feel', name: '기분·이유', re: [/\bbecause\b|\bbecuase\b|\bbeacuse\b|,\s*so\b|\bso (i|we|my|it)\b|\bexcit(ed|ing)\b|\bfun\b|\bcan'?t wait\b|\bcannot wait\b|\bhappy\b|\bhapy\b|\blove\b|\benjoy|\binteresting\b|\bgreat\b|\blooking forward\b/i],
+        hints: ['그 일을 하면 기분이 어떨 것 같아요? 왜 하고 싶어요?', 'because로 이유를 쓰거나 excited, happy 같은 기분 말을 넣어 봐요.', "I'm so excited because I love animals."] }
+    ]
+  },
+  {
+    id: 'favor', icon: '✉️', title: '친구에게 부탁하기',
+    desc: '친구에게 부탁하는 짧은 메시지를 써 봐요.',
+    guide: '4~6문장으로 써 봐요. 인사, 부탁할 내용, 이유, 언제·어디서, 끝인사를 넣어요.',
+    draft: 'hi Minsu. Last Friday we play soccer together. it was fun! Can you lends me a umbrella? Please bring it tomorrow morning. we can meet at the school gate',
+    elements: [
+      { id: 'greet', name: '인사', re: [/^\s*(hi|hello|hey|dear)\b|\b(hi|hello|hey|dear)\s+[a-z]+/i],
+        hints: ['메시지를 시작할 때 친구에게 뭐라고 말해요?', 'Hi나 Hello 뒤에 친구 이름을 써 봐요.', 'Hello, Jisu!'] },
+      { id: 'ask', name: '부탁 내용', re: [/\b(can|could|will|would) you\b|\bplease\b|\bplase\b|\bcan i borrow\b/i],
+        hints: ['친구에게 무엇을 해 달라고 할 거예요?', 'Can you ~? 또는 Could you ~?로 물어봐요.', 'Could you help me with my science project?'] },
+      { id: 'why', name: '이유', re: [/\bbecause\b|\bbecuase\b|\bbeacuse\b|\bi need\b|\bi have to\b|\bi must\b|\bsince\b|,\s*so\b|\bso (i|we)\b|\bi lost\b|\bi forgot\b|\bi don'?t have\b/i],
+        hints: ['왜 그 부탁을 해요?', 'because를 쓰거나 I need ~, I don\'t have ~로 이유를 말해 봐요.', "I need it because I left mine at home."] },
+      { id: 'when', name: '언제·어디서', re: [/\b(tomorrow|tomorow|tommorow|today|tonight|morning|afternoon|evening|lunch|break)\b|after school|before school|o'clock|\bat \d|\bon (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\bnext\b|\b(library|libary|classroom|gate|bus stop|station|cafeteria|park)\b/i],
+        hints: ['언제, 어디에서 만나거나 받을 거예요?', 'tomorrow, after school 같은 때나 at the library 같은 장소를 넣어 봐요.', "Let's meet at the library after school."] },
+      { id: 'bye', name: '끝인사', re: [/\bthank|\bthanks|\bthnak|\bsee you\b|\bbye\b|\bfrom\b|\btake care\b|\bbest wishes\b/i],
+        hints: ['메시지를 끝낼 때 친구에게 뭐라고 말해요?', '고마운 마음(Thank you)이나 끝인사(See you)를 넣어 봐요.', 'Thanks a lot! See you soon.'] }
+    ]
+  },
+  {
+    id: 'food', icon: '🍜', title: '좋아하는 음식 소개',
+    desc: '내가 가장 좋아하는 음식을 소개해 봐요.',
+    guide: '4~6문장으로 써 봐요. 음식 이름, 맛이나 모양, 언제·누구와 먹는지, 좋아하는 이유, 추천하는 말을 넣어요.',
+    draft: 'My favorite food is tteokbokki. It very spicy and sweet. My mom make it every saturday. I eats it with my brother. It have soft rice cakes. it is so delicous',
+    elements: [
+      { id: 'name', name: '음식 이름', re: [/\bmy favou?rite (food|dish|snack|meal)\b|\bfavorit\b|\bi (really )?(like|love|enjoy)\b/i],
+        hints: ['가장 좋아하는 음식이 뭐예요?', 'My favorite food is ~. 로 시작해 봐요.', 'My favorite food is kimchi fried rice.'] },
+      { id: 'taste', name: '맛·모양', re: [/\b(sweet|spicy|spicey|salty|sour|bitter|delicious|delicous|delicius|yummy|tasty|soft|crispy|crunchy|chewy|juicy|hot|cold|warm|creamy|fresh|tastes?|looks?|smells?|flavor|cheesy|colorful|round)\b/i],
+        hints: ['그 음식은 어떤 맛이에요? 어떻게 생겼어요?', 'sweet, spicy, soft 같은 맛·느낌 말이나 It tastes ~, It looks ~를 써 봐요.', 'It tastes sweet and a little salty.'] },
+      { id: 'when', name: '언제·누구와', re: [/\bwith (my|our|his|her)\b|\bevery (day|week|weekend|morning|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\bon (weekends|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|my birthday)\b|\bwhen (i|we)\b|\busually\b|\boften\b|\bsometimes\b/i],
+        hints: ['그 음식을 언제, 누구와 먹어요?', 'every Sunday, on weekends 같은 때나 with my family 같은 사람을 넣어 봐요.', 'I often eat it with my family on weekends.'] },
+      { id: 'why', name: '좋아하는 이유', re: [/\bbecause\b|\bbecuase\b|\bbeacuse\b|\bit makes me\b|,\s*so\b|\bso (i|we)\b|\bthat'?s why\b|\bthe reason\b/i],
+        hints: ['왜 그 음식을 좋아해요?', 'because를 써서 좋아하는 이유를 이어 봐요.', 'I love it because it reminds me of my grandma.'] },
+      { id: 'rec', name: '추천', re: [/\byou should (try|eat)\b|\btry it\b|\btry (this|some)\b|\bi recommend\b|\bi hope you\b|\byou (will|'ll) (like|love)\b|\bwhy don'?t you\b|\byou must try\b/i],
+        hints: ['읽는 친구에게 무엇을 권하고 싶어요?', 'You should try it! 처럼 권하는 말로 끝내 봐요.', 'You should try it at Insadong!'] }
+    ]
+  }
 ];
+if (typeof module !== 'undefined') module.exports = TASKS;
 
-function sentences(text){return text.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean)}
-
-function checkContent(ti,text){
-  const t=TASKS[ti],met=[],items=[];
-  for(const p of t.pts){
-    let ok=p.re?p.re.test(text):new Set((text.match(p.count)||[]).map(w=>w.toLowerCase())).size>=2;
-    (ok?met:items).push(p);
+/* ===== 규칙 엔진 (외부 호출 없음) ===== */
+const Engine = (() => {
+  /* ---------- 동사표 ---------- */
+  const IRREGULAR = {
+    go:'went', have:'had', do:'did', eat:'ate', see:'saw', make:'made', take:'took', bring:'brought',
+    lend:'lent', meet:'met', swim:'swam', read:'read', write:'wrote', buy:'bought', get:'got',
+    come:'came', know:'knew', understand:'understood', wear:'wore', run:'ran', ride:'rode', sing:'sang',
+    draw:'drew', think:'thought', give:'gave', tell:'told', say:'said', send:'sent', sleep:'slept',
+    wake:'woke', drink:'drank', keep:'kept', leave:'left', lose:'lost', find:'found', sit:'sat',
+    stand:'stood', feel:'felt', fly:'flew', catch:'caught', win:'won', spend:'spent', become:'became',
+    begin:'began', build:'built', drive:'drove', fall:'fell', hear:'heard', hold:'held', pay:'paid',
+    sell:'sold', speak:'spoke', teach:'taught', throw:'threw', forget:'forgot', grow:'grew', learn:'learned'
+  };
+  const BASES = ('go play visit eat watch see make have do like love want need live take bring lend help meet swim read ' +
+    'write study cook buy get come know fix understand wear walk run ride sing dance draw clean stay try enjoy plan ' +
+    'think look taste give tell say call send use open close start finish listen talk learn teach sleep wake drink ' +
+    'travel climb shop move hope work keep leave lose find carry wash sit stand feel bake order share practice hike ' +
+    'fly catch win join borrow return show wait pick invite celebrate relax spend change become begin build drive ' +
+    'fall hear hold pay sell speak throw forget grow thank smell sound watch miss arrive check save').split(' ');
+  const VOWELS = 'aeiou';
+  function third(b){
+    if (b==='have') return 'has'; if (b==='do') return 'does'; if (b==='go') return 'goes';
+    if (/(s|sh|ch|x|z|o)$/.test(b)) return b+'es';
+    if (/[^aeiou]y$/.test(b)) return b.slice(0,-1)+'ies';
+    return b+'s';
   }
-  const out=items.slice(0,3).map(p=>({point:p.n,q:p.q,clue:p.c,example:p.x}));
-  if(out.length<3&&sentences(text).length<3)out.push({point:'충분한 길이',q:'과업은 3~5문장이에요. 지금 몇 문장을 썼는지 세어 볼까요?',clue:'하고 싶은 말을 한 문장씩 더하면 길이도 채워지고 내용도 풍부해져요.',example:'I think it will be a great day.'});
-  const good=met.length?`과업 요소 ${t.pts.length}개 중 ${met.length}개를 담았어요. 잘 쓴 부분: ${met.map(p=>p.n).join(', ')}`:'';
-  return{good,items:out};
-}
-
-const BASE=['lend','play','go','help','come','give','take','make','read','eat','watch','visit','buy','get','bring','return','borrow','like','want','need','have','do','meet','swim','run','study','try','see','use','love','live','cook','ride','walk','clean','call','send','teach','wash','finish','miss','fix','enjoy','stay','travel','practice','shop','bake','draw','sleep','write','sing','dance','listen','talk','work','drink','know','think'];
-const third=v=>v==='have'?'has':v==='do'?'does':v==='go'?'goes':/(s|sh|ch|x|o)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v+'s';
-const S3=new Map(BASE.map(v=>[third(v),v]));
-const IRR={went:'go',ate:'eat',saw:'see',came:'come',gave:'give',took:'take',made:'make',met:'meet',bought:'buy',got:'get',brought:'bring',swam:'swim',ran:'run',rode:'ride',wrote:'write',sang:'sing',slept:'sleep',drank:'drink',knew:'know',thought:'think',had:'have',did:'do',lent:'lend',sent:'send',taught:'teach',drew:'draw'};
-function baseOf(w){w=w.toLowerCase();if(S3.has(w))return S3.get(w);if(IRR[w])return IRR[w];
-  if(/ed$/.test(w)){for(const c of[w.slice(0,-2),w.slice(0,-1),w.slice(0,-3),w.replace(/ied$/,'y')])if(BASE.includes(c))return c}
-  return null}
-const ACTION=['go','play','visit','watch','meet','ride','swim','cook','see','eat','read','study','clean','make','shop','walk','travel','bake','practice','do','help','buy','take','bring','have','return','give','stay','draw','write','sing','dance','call','send'];
-const ADJ='fun|happy|great|good|exciting|excited|interesting|nice|busy|sad|tired|hot|cold|fine|delicious|sunny|rainy|boring|bored|hungry|sleepy';
-const SPELL={becuase:'because',beacuse:'because',becase:'because',freind:'friend',freinds:'friends',wekend:'weekend',weekand:'weekend',tommorow:'tomorrow',tomorow:'tomorrow',tommorrow:'tomorrow',delicous:'delicious',delicius:'delicious',delisious:'delicious',favorit:'favorite',realy:'really',thier:'their',alot:'a lot',untill:'until',wich:'which',sience:'science',scince:'science',prety:'pretty',togather:'together',libary:'library',finaly:'finally',intresting:'interesting',beutiful:'beautiful',saterday:'Saturday',wendsday:'Wednesday',wensday:'Wednesday',sunday:'Sunday',saturday:'Saturday',monday:'Monday',tuesday:'Tuesday',wednesday:'Wednesday',thursday:'Thursday',friday:'Friday',thanks:null,pizzza:'pizza',hambuger:'hamburger',chiken:'chicken',umbrela:'umbrella',lunck:'lunch',diner:'dinner',grandmom:null,socer:'soccer',soccor:'soccer',basketbal:'basketball',movei:'movie',moive:'movie',famliy:'family',famly:'family',borow:'borrow',retrun:'return',excitted:'excited',exited:'excited'};
-const VOWEL_N=/\ba\s+(apple|egg|orange|hour|interesting|old|umbrella|idea|ice cream|english|eraser|elephant|amazing|easy|exciting|onion)\b/gi;
-
-function checkForm(ti,text){
-  const hits=[];
-  const push=(a,b,type,hint,fix)=>hits.push({a,b,wrong:text.slice(a,b),type,hint,fix});
-  const each=(re,fn)=>{re.lastIndex=0;let m;while((m=re.exec(text))){fn(m);if(m[0]==='')re.lastIndex++}};
-  const keepCase=(src,out)=>/^[A-Z]/.test(src)?out[0].toUpperCase()+out.slice(1):out;
-
-  // 철자 (요일 대문자 포함)
-  each(/[A-Za-z]+/g,m=>{const w=m[0],f=SPELL[w.toLowerCase()];if(f===undefined||f===null)return;
-    if(/day$/.test(f)){if(w!==f)push(m.index,m.index+w.length,'대문자·문장부호','요일 이름은 어떻게 시작하는지 확인해 보세요.',f)}
-    else push(m.index,m.index+w.length,'철자','이 낱말의 철자를 다시 확인해 보세요.',keepCase(w,f))});
-  // 조동사 뒤 동사 형태
-  each(/\b(can|could|will|would|should|must|may|might)\s+(?:(?:not|you|i|we|they|he|she|it)\s+)?([a-z]+)\b/gi,m=>{const w=m[2],b=baseOf(w);
-    if(b&&b!==w.toLowerCase()){const a=m.index+m[0].length-w.length;push(a,a+w.length,'동사 형태',`'${m[1]}' 뒤에 오는 동사는 어떤 모양이어야 할까요?`,b)}});
-  // do/does/did 뒤 동사 형태
-  each(/\b(doesn't|does not|don't|do not|didn't|did not|does|did)\s+(?:(?:i|you|we|they|he|she|it)\s+)?([a-z]+)\b/gi,m=>{const w=m[2],b=baseOf(w);
-    if(b&&b!==w.toLowerCase()&&!['not'].includes(w)){const a=m.index+m[0].length-w.length;push(a,a+w.length,'동사 형태',`'${m[1]}' 뒤에 오는 동사는 어떤 모양이어야 할까요?`,b)}});
-  // will + 형용사 (be 빠짐)
-  each(new RegExp(`\\bwill\\s+(not\\s+)?(${ADJ})\\b`,'gi'),m=>push(m.index,m.index+m[0].length,'빠진 말','형용사 앞에 꼭 필요한 동사가 하나 빠졌어요.',`will ${m[1]?'not ':''}be ${m[2]}`));
-  // 주어 + 형용사 (be 빠짐)
-  each(new RegExp(`\\b(it|he|she|i|you|we|they)\\s+(very\\s+|so\\s+|really\\s+)?(${ADJ})\\b`,'gi'),m=>{const s=m[1].toLowerCase(),be=s==='i'?'am':['he','she','it'].includes(s)?'is':'are';
-    push(m.index,m.index+m[0].length,'빠진 말','주어와 형용사 사이에 꼭 필요한 동사가 빠졌어요.',`${m[1]} ${be} ${m[2]||''}${m[3]}`)});
-  // 3인칭 단수 주어 + 동사원형
-  each(/\b(he|she|it|my\s+(?:mom|dad|mother|father|brother|sister|friend|teacher))\s+(always\s+|usually\s+|often\s+|sometimes\s+|really\s+)?([a-z]+)\b/gi,m=>{const w=m[3].toLowerCase();
-    if(BASE.includes(w)&&!['can','will'].includes(w)){const a=m.index+m[0].length-m[3].length;push(a,a+m[3].length,'수 일치',`주어 '${m[1]}'에 맞게 동사 모양을 확인해 보세요.`,third(w))}});
-  // I/you/we/they + 3인칭 단수 동사
-  each(/\b(i|you|we|they)\s+(always\s+|usually\s+|often\s+|sometimes\s+|really\s+|also\s+)?([a-z]+)\b/gi,m=>{const w=m[3].toLowerCase();
-    if(S3.has(w)){const a=m.index+m[0].length-m[3].length;push(a,a+m[3].length,'수 일치',`주어 '${m[1]}'에 맞게 동사 모양을 확인해 보세요.`,S3.get(w))}});
-  // 미래 시제
-  let off=0;
-  for(const sen of text.split(/(?<=[.!?])/)){
-    const fut=TASKS[ti].future||/\b(this weekend|tomorrow|tonight|next\s+\w+|this\s+(saturday|sunday|evening|afternoon))\b/i.test(sen);
-    if(fut){const re=/\b(I|we|they|you|he|she)\s+(also\s+|really\s+)?([a-z]+)\b/gi;let m;
-      while((m=re.exec(sen))){const w=m[3].toLowerCase(),b=S3.has(w)?S3.get(w):w;
-        if(ACTION.includes(b)&&(BASE.includes(w)||S3.has(w))){const a=off+m.index;
-          push(a,a+m[0].length,'시제',TASKS[ti].future?'주말 계획은 아직 하지 않은 일이에요. 앞으로 할 일을 나타내는 표현을 생각해 보세요.':'앞으로 할 일을 말하고 있어요. 미래를 나타내는 표현을 생각해 보세요.',`${m[1]} will ${m[2]||''}${b}`)}}}
-    off+=sen.length;
+  const DOUBLE = {swim:1, run:1, shop:1, plan:1, sit:1, win:1, begin:1, stop:1, get:1};
+  function past(b){
+    if (IRREGULAR[b]) return IRREGULAR[b];
+    if (/e$/.test(b)) return b+'d';
+    if (/[^aeiou]y$/.test(b)) return b.slice(0,-1)+'ied';
+    if (DOUBLE[b]) return b+b.slice(-1)+'ed';
+    return b+'ed';
   }
-  // every + 복수명사
-  each(/\bevery\s+(weekends|days|mornings|weeks|nights|years|months|sundays|saturdays|mondays|fridays|times|evenings|afternoons)\b/gi,m=>{const a=m.index+m[0].length-m[1].length;
-    push(a,a+m[1].length,'수 일치',"'every' 뒤에 오는 명사는 어떤 모양이어야 할까요?",m[1].slice(0,-1))});
-  // Because 단독 문장
-  each(/([.!?])\s+(Because)\b([^.!?]*)/g,m=>{if(m[3].includes(','))return;
-    push(m.index,m.index+m[0].length-m[3].length,'문장 연결',"'Because'로 시작하는 말은 혼자서 문장이 될 수 없어요. 앞 문장과 어떻게 이을지 생각해 보세요.",' because')});
-  // 관사 a/an
-  each(VOWEL_N,m=>push(m.index,m.index+1,'관사','뒤에 오는 낱말의 첫소리를 확인해 보세요.','an'));
-  // 소문자 i
-  each(/(^|[^A-Za-z'’])(i)(?=[\s'’,.!?]|$)/g,m=>{const a=m.index+m[1].length;push(a,a+1,'대문자·문장부호',"'나'를 뜻하는 이 낱말은 늘 어떻게 쓰는지 확인해 보세요.",'I')});
-  // 문장 첫 글자
-  each(/(^|[.!?]\s+)([a-z][a-z']*)/g,m=>{const a=m.index+m[1].length,w=m[2];push(a,a+w.length,'대문자·문장부호','문장의 첫 글자를 확인해 보세요.',w[0].toUpperCase()+w.slice(1))});
-  // 마침표
-  if(text.trim()&&!/[.!?]["')’]?\s*$/.test(text)){const m=/(\S+)\s*$/.exec(text);if(m)push(m.index,m.index+m[1].length,'대문자·문장부호','문장이 끝나는 곳에 무엇이 필요한지 확인해 보세요.',m[1]+'.')}
-
-  const kept=[];
-  for(const h of hits)if(!kept.some(k=>h.a<k.b&&h.b>k.a))kept.push(h);
-  return kept.sort((x,y)=>x.a-y.a).slice(0,8);
-}
-/*END*/
-</script>
-
-<script>
-{
-const STEPS=['초고 쓰기','내용 고쳐쓰기','언어 형식 고쳐쓰기','비교하기'];
-const fresh=()=>({task:0,step:1,draft:'',text:'',content:null,rev:{},form:null,checked:'',sel:-1,showFix:{},error:'',cRounds:0,fRounds:0});
-let S=fresh();
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function steps(){$('steps').innerHTML=STEPS.map((n,i)=>`<li class="${i+1===S.step?'on':i+1<S.step?'done':''}"><b>${i+1}</b>${n}</li>`).join('')}
-
-function taskCard(){const t=TASKS[S.task];
-  return `<div class="task"><h2>${esc(t.t)}</h2><div>${esc(t.p)}</div><ul>${t.pts.map(p=>`<li>${esc(p.n)}</li>`).join('')}</ul></div>`}
-
-function v1(){
-  return `<div class="tabs" role="group" aria-label="과업 고르기">${TASKS.map((t,i)=>`<button data-task="${i}" aria-pressed="${i===S.task}">${esc(t.t)}</button>`).join('')}</div>
-  ${taskCard()}
-  <p class="lab">내 초고</p>
-  <textarea id="draft" placeholder="여기에 영어로 써 보세요.">${esc(S.draft)}</textarea>
-  <div class="row"><button class="go" id="toContent">제출하고 내용 피드백 받기</button><button id="fillSample">예시 초고 넣기</button></div>
-  ${S.error?`<div class="warn">${esc(S.error)}</div>`:''}`}
-
-function contentList(){
-  const c=S.content;if(!c)return '';
-  let h=c.good?`<p class="good">${esc(c.good)}</p>`:'';
-  if(!c.items.length)return h+`<p class="good">과업에 필요한 내용을 모두 담았어요. 다음 단계로 가 볼까요?</p>`;
-  return h+`<div class="fb">${c.items.map((it,i)=>{const lv=S.rev[i]||1;return `<div class="item"><h3>${esc(it.point)}</h3>
-    <p><span class="lv">질문</span>${esc(it.q)}</p>
-    ${lv>=2?`<p><span class="lv">단서</span>${esc(it.clue)}</p>`:''}
-    ${lv>=3?`<p><span class="lv">예시</span><span class="ex">${esc(it.example)}</span></p>`:''}
-    ${lv<3?`<button data-more="${i}">힌트 더 보기 (${lv}/3)</button>`:''}</div>`}).join('')}</div>`}
-
-function v2(){
-  return `${taskCard()}<div class="grid"><div>
-    <p class="lab">내 글 (힌트를 보고 직접 고쳐 보세요)</p>
-    <textarea id="text">${esc(S.text)}</textarea>
-    <div class="row"><button id="recheckC">고친 글 내용 다시 확인</button><button class="go" id="toForm">다음: 언어 형식 피드백</button></div>
-  </div><div><p class="lab">내용 피드백 · ${S.cRounds}회째 확인</p>${contentList()}</div></div>`}
-
-function marked(){
-  const f=S.form,txt=S.checked;if(!f)return '';
-  let h='',p=0;
-  f.forEach((e,i)=>{h+=esc(txt.slice(p,e.a))+`<button class="err${S.sel===i?' on':''}" data-err="${i}" aria-label="오류 표시: ${esc(e.wrong)}">${esc(txt.slice(e.a,e.b))}</button>`;p=e.b});
-  return `<div class="marked">${h+esc(txt.slice(p))}</div>`}
-
-function errPanel(){
-  const f=S.form;if(!f)return '';
-  if(!f.length)return `<p class="good">찾은 언어 오류가 없어요. 비교하기로 가 볼까요?</p>`;
-  if(S.sel<0)return `<p>빨간 물결 밑줄이 <b>${f.length}곳</b> 있어요. 밑줄을 눌러 무엇을 확인할지 보세요.</p>`;
-  const e=f[S.sel];
-  return `<div class="item"><h3>${esc(e.type)}</h3><p><span class="lv">힌트</span>${esc(e.hint)}</p>
-   ${S.showFix[S.sel]?`<p><span class="lv">예시</span><span class="ex">${esc(e.fix.trim())}</span></p>`:`<button data-fix="${S.sel}">예시 보기</button>`}</div>`}
-
-function v3(){
-  return `<div class="grid"><div>
-    <p class="lab">확인한 글 · ${S.fRounds}회째 확인</p>${marked()}
-    <div style="margin-top:14px">${errPanel()}</div>
-  </div><div>
-    <p class="lab">내 글 (밑줄 친 곳을 직접 고쳐 보세요)</p>
-    <textarea id="text">${esc(S.text)}</textarea>
-    <div class="row"><button id="recheckF">고친 글 다시 확인</button><button class="go" id="toCmp">다음: 비교하기</button></div>
-  </div></div>`}
-
-function diff(a,b){
-  const tok=s=>s.match(/[\w'’]+|[^\s\w]/g)||[],A=tok(a),B=tok(b),n=A.length,m=B.length;
-  const join=arr=>arr.map((h,k)=>(k&&!/^(<span class="\w+">)?[^\w<]/.test(h)?' ':'')+h).join('');
-  const wc=s=>s.split(/\s+/).filter(Boolean).length;
-  const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
-  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
-  let i=0,j=0,l=[],r=[],adds=0,dels=0;
-  while(i<n&&j<m){if(A[i]===B[j]){l.push(esc(A[i]));r.push(esc(B[j]));i++;j++}else if(L[i+1][j]>=L[i][j+1]){l.push(`<span class="del">${esc(A[i])}</span>`);dels++;i++}else{r.push(`<span class="add">${esc(B[j])}</span>`);adds++;j++}}
-  while(i<n){l.push(`<span class="del">${esc(A[i++])}</span>`);dels++}
-  while(j<m){r.push(`<span class="add">${esc(B[j++])}</span>`);adds++}
-  return{l:join(l),r:join(r),adds,dels,na:wc(a),nb:wc(b)}}
-
-function v4(){
-  const d=diff(S.draft,S.text);
-  return `<h2 style="font-size:32px;margin-bottom:14px">처음 글과 지금 글이 이렇게 달라졌어요</h2>
-  <div class="stats"><div><b>${d.na} → ${d.nb}</b>단어 수</div><div><b>${d.adds}</b>새로 쓴 단어</div><div><b>${d.dels}</b>지운 단어</div><div><b>${S.cRounds+S.fRounds}</b>피드백 확인 횟수</div></div>
-  <div class="grid"><div><p class="lab">초고</p><div class="cmp">${d.l}</div></div><div><p class="lab">최종 글</p><div class="cmp">${d.r}</div></div></div>
-  <p class="small">노란색은 새로 쓴 부분, 빨간 줄은 지운 부분이에요.</p>
-  <div class="row"><button id="back3">언어 형식 단계로 돌아가기</button><button class="go" id="restart">다른 과업 해 보기</button></div>`}
-
-function render(){steps();$('view').innerHTML=[v1,v2,v3,v4][S.step-1]()}
-const clean=s=>s.trim().replace(/[ \t]+/g,' ');
-function runContent(){S.content=checkContent(S.task,S.text);S.rev={};S.cRounds++;render()}
-function runForm(){S.checked=S.text;S.form=checkForm(S.task,S.text);S.sel=-1;S.showFix={};S.fRounds++;render()}
-
-document.addEventListener('input',e=>{if(e.target.id==='draft')S.draft=e.target.value;if(e.target.id==='text')S.text=e.target.value});
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.task!==undefined){S.task=+d.task;S.error='';render();return}
-  if(d.more!==undefined){S.rev[d.more]=Math.min(3,(S.rev[d.more]||1)+1);render();return}
-  if(d.err!==undefined){S.sel=+d.err;render();return}
-  if(d.fix!==undefined){S.showFix[d.fix]=true;render();return}
-  switch(b.id){
-    case 'fillSample':S.draft=TASKS[S.task].s;S.error='';render();break;
-    case 'toContent':S.draft=clean(S.draft);
-      if(S.draft.split(/\s+/).filter(Boolean).length<3){S.error='영어로 한두 문장 이상 써 주세요.';render();break}
-      S.error='';S.text=S.draft;S.step=2;S.cRounds=0;S.fRounds=0;S.form=null;runContent();break;
-    case 'recheckC':S.text=clean(S.text);runContent();break;
-    case 'toForm':S.text=clean(S.text);S.step=3;runForm();break;
-    case 'recheckF':S.text=clean(S.text);runForm();break;
-    case 'toCmp':S.text=clean(S.text);S.step=4;render();scrollTo(0,0);break;
-    case 'back3':S.step=3;render();break;
-    case 'restart':{const t=S.task;S=fresh();S.task=(t+1)%TASKS.length;render();scrollTo(0,0);break}
+  function ing(b){
+    if (b==='lie') return 'lying';
+    if (/ie$/.test(b)) return b.slice(0,-2)+'ying';
+    if (/[^e]e$/.test(b) && b!=='see') return b.slice(0,-1)+'ing';
+    if (DOUBLE[b]) return b+b.slice(-1)+'ing';
+    return b+'ing';
   }
-});
-render();
-}
+  const BASE = new Set(), THIRD = new Map(), PAST = new Map(), ING = new Map(), ANYVERB = new Set();
+  BASES.forEach(b => {
+    BASE.add(b); THIRD.set(third(b), b); PAST.set(past(b), b); ING.set(ing(b), b);
+    [b, third(b), past(b), ing(b)].forEach(f => ANYVERB.add(f));
+  });
+  ['am','is','are','was','were','be','been','being','does','did','has','had'].forEach(w => ANYVERB.add(w));
+  const isBase = w => BASE.has(w);
+  const isThird = w => THIRD.has(w);
+  const isPast = w => PAST.has(w) && !BASE.has(w); // read 같은 동형 제외
+  const isIng = w => ING.has(w);
+
+  /* ---------- 단어 목록 ---------- */
+  const SUBJ = new Set(['i','you','he','she','it','we','they']);
+  const S3 = new Set(['he','she','it']);
+  const NON3 = new Set(['i','you','we','they']);
+  const MODALS = new Set(['will','can','could','would','should','must','may','might','shall',"won't","can't",
+    "couldn't","wouldn't","shouldn't","don't","doesn't","didn't","cannot","mustn't"]);
+  const AUX_Q = new Set(['can','could','will','would','do','does','did','are','is','am','shall','may','should','have','has','was','were']);
+  const ADVERBS = new Set(['also','really','always','often','usually','still','not','just','never','sometimes','even','only','already','soon']);
+  const ADJ = new Set(('happy sad spicy sweet salty sour delicious delicous hungry tired excited fun busy good great tall big small ' +
+    'hot cold soft hard nice kind sick ready late free healthy yummy crispy bitter interesting boring beautiful famous ' +
+    'popular angry sorry glad sure afraid full easy difficult cute tasty funny bored scared nervous fine okay ok').split(' '));
+  const INTENS = new Set(['very','so','really','too','a']);
+  const PREP = new Set(['with','to','for','at','of','about','from','in','on','by','like','than','into','without']);
+  const OBJ_VERB = new Set(['let','make','makes','made','help','helps','helped','watch','see','saw','hear','heard','does','did',
+    "doesn't","didn't",'do',"don't",'thank','thanks','tell','told','ask','asked','give','gave','want','wants','love','miss']);
+  const POSS = new Set(['my','your','his','her','our','their']);
+  const PLURAL_N = new Set(['people','children','men','women','feet','teeth','family','police','parents','glasses','clothes']);
+  const PRE_ADJ = new Set(['favorite','favourite','best','little','old','new','big','small','younger','older','good','pet','math','english','science']);
+  const PAST_MARK = /\b(yesterday|last\s+(week|weekend|night|year|month|summer|winter|spring|fall|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d+\s+\w+\s+ago|ago)\b/i;
+  const FUT_MARK = /\b(tomorrow|tonight|next\s+(week|weekend|year|month|summer|winter|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i;
+  const PROPER = new Set(('monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays ' +
+    'january february april june july august september october november december ' +
+    'korea korean seoul busan jeju incheon daegu gwangju daejeon ulsan suwon english america american japan japanese china chinese christmas').split(' '));
+  const YU = /^(uni|use|usu|ukulele|euro|one\b|once)/; // a를 쓰는 모음 철자
+  const SILENT_H = /^(hour|honest|honor|heir)/;
+  const MEALS = new Set(['breakfast','lunch','dinner']);
+  const MEAL_PREV = new Set(['eat','eats','ate','eating','have','has','had','having','for','after','before','cook','cooks','cooked','make','makes','made']);
+  const SPELL = {
+    resturant:'restaurant', restuarant:'restaurant', restaurent:'restaurant', delicous:'delicious', delicius:'delicious',
+    delisious:'delicious', togeter:'together', togather:'together', togehter:'together', freind:'friend', freinds:'friends',
+    frend:'friend', frends:'friends', becuase:'because', beacuse:'because', becaus:'because', tomorow:'tomorrow',
+    tommorow:'tomorrow', tommorrow:'tomorrow', homwork:'homework', homewrok:'homework', wenesday:'Wednesday',
+    wendsday:'Wednesday', saterday:'Saturday', satuday:'Saturday', thrusday:'Thursday', febuary:'February',
+    beutiful:'beautiful', beautifull:'beautiful', favorit:'favorite', favrite:'favorite', favoite:'favorite', prety:'pretty',
+    realy:'really', verry:'very', alot:'a lot', untill:'until', wich:'which', whith:'with', thier:'their', peopel:'people',
+    diffrent:'different', intresting:'interesting', interesing:'interesting', libary:'library', libray:'library',
+    musium:'museum', museam:'museum', scool:'school', shcool:'school', schol:'school', techer:'teacher', teecher:'teacher',
+    brekfast:'breakfast', breakfirst:'breakfast', umbrela:'umbrella', umbrrella:'umbrella', chiken:'chicken',
+    chikin:'chicken', spagetti:'spaghetti', hamberger:'hamburger', hambuger:'hamburger', sanwich:'sandwich',
+    sandwitch:'sandwich', vegtable:'vegetable', vegtables:'vegetables', vegetible:'vegetable', choclate:'chocolate',
+    chocolete:'chocolate', bannana:'banana', piza:'pizza', cofee:'coffee', swiming:'swimming', runing:'running',
+    ploblem:'problem', probrem:'problem', writting:'writing', borther:'brother', brohter:'brother', sistor:'sister',
+    famliy:'family', familly:'family', parnets:'parents', hapy:'happy', excercise:'exercise', exersice:'exercise',
+    sience:'science', scince:'science', englsh:'English', computor:'computer', compter:'computer', notbook:'notebook',
+    minuts:'minutes', minite:'minute', plase:'please', thnak:'thank', thankyou:'thank you', weekand:'weekend',
+    wekend:'weekend', plaing:'playing', studing:'studying', sundey:'Sunday', mondy:'Monday', grandmather:'grandmother',
+    grandfater:'grandfather', moive:'movie', badmintone:'badminton', socer:'soccer', soccor:'soccer',
+    tast:'taste', spicey:'spicy', swet:'sweet', yumy:'yummy', exited:'excited', excitied:'excited'
+  };
+
+  /* ---------- 토큰·문장 ---------- */
+  function tokenize(text){
+    const toks = []; const re = /[A-Za-z]+(?:['’][A-Za-z]+)?/g; let m;
+    while ((m = re.exec(text))) toks.push({ w: m[0], l: m[0].toLowerCase().replace(/’/g,"'"), s: m.index, e: m.index + m[0].length });
+    return toks;
+  }
+  function sentences(text, toks){
+    // 문장 경계: . ! ? 또는 줄바꿈
+    const out = []; let cur = []; let startIdx = 0;
+    const bounds = []; const re = /[.!?]+|\n/g; let m;
+    while ((m = re.exec(text))) bounds.push({ s: m.index, e: m.index + m[0].length, ch: m[0] });
+    let bi = 0;
+    toks.forEach((t, i) => {
+      while (bi < bounds.length && bounds[bi].e <= t.s) {
+        if (cur.length) out.push({ toks: cur, end: bounds[bi] });
+        cur = []; bi++;
+      }
+      t.i = i; cur.push(t);
+    });
+    if (cur.length) out.push({ toks: cur, end: bi < bounds.length ? bounds[bi] : null });
+    out.forEach(se => { se.s = se.toks[0].s; se.text = text.slice(se.s, se.end ? se.end.e : text.length); });
+    return out;
+  }
+  const adjacent = (text, a, b) => a && b && /^\s+$/.test(text.slice(a.e, b.s)); // 쉼표 등 없이 바로 붙음
+
+  /* ---------- 형식 점검 ---------- */
+  const TYPES = {
+    be:    { name:'be동사 누락', color:'#e8590c', order:1 },
+    form:  { name:'동사 형태',   color:'#7048e8', order:2 },
+    tense: { name:'시제',        color:'#1971c2', order:3 },
+    agree: { name:'수 일치',     color:'#c2255c', order:4 },
+    art:   { name:'관사',        color:'#2b8a3e', order:5 },
+    spell: { name:'철자',        color:'#e03131', order:6 },
+    cap:   { name:'대문자',      color:'#0c8599', order:7 },
+    punct: { name:'문장부호',    color:'#5c940d', order:8 }
+  };
+
+  function checkForm(text){
+    const toks = tokenize(text); const sents = sentences(text, toks); const errs = [];
+    const add = (type, s, e, info) => errs.push({ type, s, e, text: text.slice(s, e), ...info });
+    const prevIsObjContext = (sent, j) => {
+      const p = sent.toks[j-1]; if (!p) return false;
+      if (!adjacent(text, p, sent.toks[j])) return false;
+      return PREP.has(p.l) || OBJ_VERB.has(p.l) || (ANYVERB.has(p.l) && !SUBJ.has(p.l)) || MODALS.has(p.l) || AUX_Q.has(p.l);
+    };
+
+    sents.forEach((sent, si) => {
+      const T = sent.toks; const st = sent.text;
+      const hasPast = PAST_MARK.test(st); const hasFut = FUT_MARK.test(st);
+      const pastWord = hasPast ? st.match(PAST_MARK)[0] : ''; const futWord = hasFut ? st.match(FUT_MARK)[0] : '';
+
+      T.forEach((t, j) => {
+        const n = T[j+1], n2 = T[j+2];
+        /* be동사 누락 / 수 일치 / 시제 : 주어 대명사 */
+        if (SUBJ.has(t.l) && n && adjacent(text, t, n) && !prevIsObjContext(sent, j)) {
+          if (n.l === 'going' && n2 && n2.l === 'to') add('be', n.s, n.e, { sub:'going', subj:t.w });
+          else if (isIng(n.l)) add('be', n.s, n.e, { sub:'ing', subj:t.w });
+          else if (ADJ.has(n.l) || (INTENS.has(n.l) && n.l !== 'a' && n2 && ADJ.has(n2.l) && adjacent(text, n, n2)))
+            add('be', n.s, n.e, { sub:'adj', subj:t.w });
+          // 시제
+          if (hasPast && (isBase(n.l) || isThird(n.l) || ['am','is','are'].includes(n.l)))
+            add('tense', n.s, n.e, { sub:'past', mark:pastWord });
+          if (hasFut && (isPast(n.l) || ['was','were'].includes(n.l)))
+            add('tense', n.s, n.e, { sub:'fut', mark:futWord });
+          // 수 일치
+          if (S3.has(t.l)) {
+            if (isBase(n.l) && !['be'].includes(n.l)) add('agree', n.s, n.e, { sub:'s3base', subj:t.w, verb:n.l });
+            else if (['are','am',"don't","aren't"].includes(n.l)) add('agree', n.s, n.e, { sub:'s3be', subj:t.w, verb:n.l });
+          } else if (NON3.has(t.l)) {
+            if (isThird(n.l) || n.l === 'has' || n.l === 'does' || n.l === "doesn't") add('agree', n.s, n.e, { sub:'non3', subj:t.w, verb:n.l });
+            else if (t.l === 'i' && ['is','are'].includes(n.l)) add('agree', n.s, n.e, { sub:'ibe', subj:t.w, verb:n.l });
+            else if (t.l !== 'i' && ['is','am','was'].includes(n.l)) add('agree', n.s, n.e, { sub:'plbe', subj:t.w, verb:n.l });
+          }
+        }
+        /* 수 일치 : my + (형용사) + 명사 + 동사 */
+        if (POSS.has(t.l) && !prevIsAux(T, j)) {
+          let k = j + 1;
+          if (T[k] && PRE_ADJ.has(T[k].l) && T[k+1] && !ANYVERB.has(T[k+1].l)) k++;
+          const noun = T[k], v = T[k+1];
+          if (noun && v && adjacent(text, noun, v) && adjacent(text, T[k-1], noun) && !ANYVERB.has(noun.l) && !SUBJ.has(noun.l)
+              && !/s$/.test(noun.l) && !PLURAL_N.has(noun.l) && !PRE_ADJ.has(noun.l)) {
+            const subj = text.slice(t.s, noun.e);
+            if (hasPast && (isBase(v.l) || isThird(v.l))) add('tense', v.s, v.e, { sub:'past', mark:pastWord });
+            else if (isBase(v.l)) add('agree', v.s, v.e, { sub:'s3base', subj, verb:v.l });
+            else if (['are','were',"don't","aren't"].includes(v.l)) add('agree', v.s, v.e, { sub:'s3be', subj, verb:v.l });
+          }
+        }
+        /* 동사 형태 : 조동사 / to 뒤 */
+        if (MODALS.has(t.l) || t.l === 'to') {
+          let k = j + 1;
+          if (MODALS.has(t.l) && T[k] && SUBJ.has(T[k].l) && adjacent(text, t, T[k])) k++;      // Can you ~
+          if (T[k] && ADVERBS.has(T[k].l) && adjacent(text, T[k-1], T[k])) k++;                 // will also ~
+          const v = T[k];
+          if (v && adjacent(text, T[k-1], v)) {
+            const bad = t.l === 'to' ? (isThird(v.l) || isPast(v.l))
+                                      : (isThird(v.l) || isPast(v.l) || isIng(v.l) || ['is','are','am','was','were'].includes(v.l));
+            if (bad) add('form', v.s, v.e, { sub: t.l === 'to' ? 'to' : 'modal', modal: t.w, verb: v.l });
+          }
+        }
+        /* 관사 */
+        if ((t.l === 'a' || t.l === 'an') && n && adjacent(text, t, n)) {
+          const w = n.l;
+          if (t.l === 'a' && VOWELS.includes(w[0]) && !YU.test(w)) add('art', t.s, t.e, { sub:'a', next:n.w });
+          else if (t.l === 'a' && SILENT_H.test(w)) add('art', t.s, t.e, { sub:'a', next:n.w });
+          else if (t.l === 'an' && !(VOWELS.includes(w[0]) && !YU.test(w)) && !SILENT_H.test(w)) add('art', t.s, t.e, { sub:'an', next:n.w });
+          else if (MEALS.has(w) && T[j-1] && MEAL_PREV.has(T[j-1].l)) add('art', t.s, t.e, { sub:'meal', next:n.w });
+        }
+        /* 철자 */
+        if (SPELL[t.l]) add('spell', t.s, t.e, { right: SPELL[t.l] });
+        /* 대문자 */
+        if (t.w === 'i' || /^i'/.test(t.w)) add('cap', t.s, t.e, { sub:'i' });
+        else if (j === 0 && /^[a-z]/.test(t.w)) add('cap', t.s, t.e, { sub:'start' });
+        else if (PROPER.has(t.l) && /^[a-z]/.test(t.w)) add('cap', t.s, t.e, { sub:'proper' });
+      });
+
+      /* 의문문인데 마침표 */
+      if (sent.end && sent.end.ch === '.' && T.length >= 2) {
+        const a = T[0].l, b = T[1].l;
+        const q = (AUX_Q.has(a) && SUBJ.has(b)) || (/^(what|where|when|why|who|how)$/.test(a) && AUX_Q.has(b));
+        if (q) add('punct', sent.end.s, sent.end.e, { sub:'q' });
+      }
+    });
+
+    /* 글 끝 문장부호 */
+    const trimmed = text.replace(/\s+$/, '');
+    if (trimmed && /[A-Za-z0-9)'"]$/.test(trimmed) && !/[.!?]["')]?$/.test(trimmed)) {
+      const last = sents[sents.length - 1];
+      const q = last && last.toks.length >= 2 && AUX_Q.has(last.toks[0].l) && SUBJ.has(last.toks[1].l);
+      add('punct', trimmed.length, trimmed.length, { sub: q ? 'endq' : 'end' });
+    }
+
+    /* 겹침 정리 : 우선순위가 높은 것만 */
+    errs.sort((x, y) => TYPES[x.type].order - TYPES[y.type].order || x.s - y.s);
+    const kept = [];
+    errs.forEach(er => {
+      const clash = kept.some(k => er.e > er.s && k.e > k.s && er.s < k.e && k.s < er.e || (er.s === er.e && k.s === er.s && k.e === er.e));
+      if (!clash) kept.push(er);
+    });
+    kept.sort((x, y) => x.s - y.s || x.e - y.e);
+    // 고유 키 (같은 오류가 다시 나와도 같은 키)
+    const seen = {};
+    kept.forEach(er => {
+      const base = er.type + '|' + er.text.toLowerCase() + '|' + (er.sub || '');
+      seen[base] = (seen[base] || 0) + 1; er.key = base + '|' + seen[base];
+    });
+    return kept;
+  }
+  function prevIsAux(T, j){
+    const p = T[j-1]; return p && (AUX_Q.has(p.l) || MODALS.has(p.l) || OBJ_VERB.has(p.l) || PREP.has(p.l));
+  }
+
+  /* ---------- 오류 힌트 3단계 ---------- */
+  function hints(er){
+    const T = TYPES[er.type].name;
+    switch (er.type) {
+      case 'be':
+        if (er.sub === 'going') return [`${T}: '${er.subj}'와 'going to' 사이에 빠진 말이 있어요.`,
+          `'going to' 앞에는 am / is / are 중 하나가 필요해요. 주어 '${er.subj}'에 맞는 것은 무엇일까요?`,
+          `예: He is going to visit his aunt. / We are going to play soccer.`];
+        if (er.sub === 'ing') return [`${T}: '${er.subj}' 다음에 빠진 말이 있어요.`,
+          `'~하고 있다'를 말할 때는 동사-ing 앞에 am / is / are가 필요해요.`,
+          `예: She is reading a book. / They are playing games.`];
+        return [`${T}: '${er.subj}' 다음에 빠진 말이 있어요.`,
+          `'맵다, 행복하다'처럼 상태를 말할 때는 주어 뒤에 be동사(am / is / are)가 필요해요.`,
+          `예: This soup is very hot. / I am happy.`];
+      case 'form':
+        if (er.sub === 'to') return [`${T}: 'to' 뒤의 동사 모양을 확인해 봐요.`,
+          `'to' 뒤에는 동사의 기본 모양(원형)이 와요. -s, -ed를 떼어 볼까요?`,
+          `예: I want to play outside. / She likes to read books.`];
+        return [`${T}: '${er.modal}' 뒤의 동사 모양을 확인해 봐요.`,
+          `'${er.modal}' 뒤에는 동사의 기본 모양(원형)이 와요. -s, -ed, -ing가 붙어 있지 않은지 볼까요?`,
+          `예: She will play the piano. / Can you help me? / I don't like carrots.`];
+      case 'tense':
+        if (er.sub === 'past') return [`${T}: 이 문장이 언제 일어난 일인지 생각해 봐요.`,
+          `'${er.mark}'는 이미 지난 일이에요. 동사도 지난 일을 나타내는 모양(과거형)이어야 해요.`,
+          `예: Yesterday I watched a movie. / Last week we went to the zoo.`];
+        return [`${T}: 이 문장이 언제 일어날 일인지 생각해 봐요.`,
+          `'${er.mark}'는 앞으로 일어날 일이에요. will이나 be going to를 써 볼까요?`,
+          `예: Tomorrow I will visit my aunt. / Next Sunday we are going to swim.`];
+      case 'agree':
+        if (er.sub === 's3base') return [`${T}: 주어와 동사가 서로 맞는지 확인해 봐요.`,
+          `주어 '${er.subj}'는 한 사람(또는 한 개)이에요. 지금 일을 말할 때 동사 끝에 무엇을 붙일까요?`,
+          `예: My dad cooks dinner. / She has a cat. / It looks good.`];
+        if (er.sub === 's3be') return [`${T}: 주어와 '${er.verb}'가 서로 맞는지 확인해 봐요.`,
+          `주어 '${er.subj}'는 하나예요. 하나일 때 쓰는 말로 바꿔 볼까요? (is / doesn't …)`,
+          `예: My bag is heavy. / He doesn't eat meat.`];
+        if (er.sub === 'non3') return [`${T}: 주어와 동사가 서로 맞는지 확인해 봐요.`,
+          `주어가 '${er.subj}'일 때는 동사 끝에 -s를 붙이지 않아요.`,
+          `예: I like music. / We have a dog. / They play tennis.`];
+        if (er.sub === 'ibe') return [`${T}: 주어 'I'와 be동사가 맞는지 확인해 봐요.`,
+          `'I'와 함께 쓰는 be동사는 하나뿐이에요. 무엇일까요?`, `예: I am a student.`];
+        return [`${T}: 주어 '${er.subj}'와 be동사가 맞는지 확인해 봐요.`,
+          `'${er.subj}'와 함께 쓰는 be동사는 무엇일까요?`, `예: You are kind. / We are friends. / They were busy.`];
+      case 'art':
+        if (er.sub === 'meal') return [`${T}: '${er.next}' 앞의 말을 확인해 봐요.`,
+          `breakfast, lunch, dinner 앞에는 보통 a를 쓰지 않아요.`, `예: I eat lunch at school. / We had dinner together.`];
+        if (er.sub === 'a') return [`${T}: '${er.next}' 앞의 a를 확인해 봐요.`,
+          `'${er.next}'는 모음 소리로 시작해요. a와 an 중 어느 것이 맞을까요?`, `예: an apple, an egg, an hour / a book, a uniform`];
+        return [`${T}: '${er.next}' 앞의 an을 확인해 봐요.`,
+          `'${er.next}'는 자음 소리로 시작해요. a와 an 중 어느 것이 맞을까요?`, `예: a long day, a big dog / an orange`];
+      case 'spell': {
+        const r = er.right.replace(/ /g, '');
+        const shape = r.split('').map((c, i) => (i === 0 || i === r.length - 1 || i % 2 === 0) ? c : '_').join(' ');
+        return [`${T}: 이 단어의 철자를 확인해 봐요.`,
+          `바른 철자는 모두 ${r.length}글자예요. 천천히 소리 내어 읽으며 빠지거나 바뀐 글자를 찾아봐요.`,
+          `모양 힌트: ${shape}`];
+      }
+      case 'cap':
+        if (er.sub === 'i') return [`${T}: 이 단어를 대문자로 써야 해요.`, `'나'를 뜻하는 i는 문장 어디에 있든 항상 대문자로 써요.`, `예: Yesterday I went home. / I'm happy.`];
+        if (er.sub === 'start') return [`${T}: 이 단어를 확인해 봐요.`, `문장의 첫 글자는 대문자로 써요.`, `예: This is my bag. It is blue.`];
+        return [`${T}: 이 단어를 확인해 봐요.`, `요일, 달, 나라, 도시, 언어 이름은 첫 글자를 대문자로 써요.`, `예: on Monday, in July, in Seoul, English class`];
+      case 'punct':
+        if (er.sub === 'q') return [`${T}: 문장 끝 부호를 확인해 봐요.`, `이 문장은 무언가를 묻는 문장이에요. 끝에 어떤 부호를 쓸까요?`, `예: Can you help me? / Do you like pizza?`];
+        if (er.sub === 'endq') return [`${T}: 글의 마지막 문장 끝에 빠진 것이 있어요.`, `묻는 문장이 끝날 때는 무엇을 쓸까요?`, `예: Can you come tomorrow?`];
+        return [`${T}: 글의 마지막 문장 끝에 빠진 것이 있어요.`, `문장이 끝나면 끝을 알리는 부호를 써요.`, `예: I like pizza. / It was fun!`];
+    }
+    return [T, '', ''];
+  }
+
+  /* ---------- 내용 점검 ---------- */
+  function checkContent(task, text){
+    const low = ' ' + text.toLowerCase().replace(/’/g, "'") + ' ';
+    return task.elements.map(el => ({ id: el.id, ok: el.re.some(r => r.test(r.flags.includes('i') ? low : text)) }));
+  }
+
+  /* ---------- 비교 (LCS) ---------- */
+  function diffTokens(a, b){
+    const ta = [], tb = []; const re = /[A-Za-z0-9]+(?:['’][A-Za-z]+)?|[^\sA-Za-z0-9]/g; let m;
+    while ((m = re.exec(a))) ta.push({ w: m[0], s: m.index, e: m.index + m[0].length });
+    re.lastIndex = 0;
+    while ((m = re.exec(b))) tb.push({ w: m[0], s: m.index, e: m.index + m[0].length });
+    const n = ta.length, k = tb.length; const L = Array.from({ length: n + 1 }, () => new Uint16Array(k + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--)
+      L[i][j] = ta[i].w === tb[j].w ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+    let i = 0, j = 0;
+    while (i < n && j < k) {
+      if (ta[i].w === tb[j].w) { ta[i].st = 'same'; tb[j].st = 'same'; i++; j++; }
+      else if (L[i+1][j] >= L[i][j+1]) { ta[i].st = 'del'; i++; }
+      else { tb[j].st = 'add'; j++; }
+    }
+    for (; i < n; i++) ta[i].st = 'del';
+    for (; j < k; j++) tb[j].st = 'add';
+    return { a: ta, b: tb };
+  }
+
+  return { checkForm, checkContent, hints, diffTokens, TYPES };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+
+/* ===== 화면 ===== */
+const App = (() => {
+  const STEPS = ['과업 고르기', '쓰기', '내용 점검', '형식 점검', '비교'];
+  const STAGE_IDX = { pick:0, write:1, content:2, form:3, compare:4 };
+  let S = null;            // 현재 과업 상태
+  const $ = id => document.getElementById(id);
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const task = () => TASKS.find(t => t.id === S.taskId);
+
+  /* 저장 */
+  const KEY = id => 'ewa_' + id;
+  function save(){ if (S) try { localStorage.setItem(KEY(S.taskId), JSON.stringify(S)); } catch(e){} }
+  function load(id){ try { return JSON.parse(localStorage.getItem(KEY(id))); } catch(e){ return null; } }
+  function fresh(id){ return { taskId:id, stage:'write', text:'', draft:null, draftMissing:[], contentHint:{}, content:null,
+    formFirst:null, dismissed:[], errHint:{}, sel:null, formErrs:null, checkedText:null, lastFixed:null }; }
+
+  function steps(){
+    const cur = S ? STAGE_IDX[S.stage] : 0;
+    $('steps').innerHTML = STEPS.map((n, i) => `<div class="${i < cur ? 'done' : i === cur ? 'now' : ''}">${i + 1}. ${n}</div>`).join('');
+    $('taskName').textContent = S ? '· ' + task().title : '';
+  }
+  function go(stage){ S.stage = stage; save(); render(); window.scrollTo(0, 0); }
+  function render(){
+    steps();
+    if (!S) return pick();
+    ({ write, content, form, compare })[S.stage]();
+  }
+
+  /* ① 과업 고르기 */
+  function pick(){
+    $('screen').innerHTML = `<div class="card"><h2>어떤 글을 써 볼까요?</h2>
+      <p class="muted">과업을 하나 골라요. 다 쓰면 내용 → 형식 순서로 힌트를 받고, 직접 고쳐 써요.</p></div>
+      <div class="tasks">${TASKS.map(t => { const s = load(t.id);
+        return `<div class="card task" onclick="App.start('${t.id}')"><div class="ic">${t.icon}</div><h2>${t.title}</h2>
+        <div class="muted">${t.desc}</div>${s && s.text ? `<span class="resume">이어서 쓰기 (${STEPS[STAGE_IDX[s.stage]]})</span>` : ''}</div>`; }).join('')}</div>`;
+  }
+  function start(id){ S = load(id) || fresh(id); save(); render(); }
+  function home(){ S = null; render(); }
+
+  /* ② 쓰기 */
+  function write(){
+    replaceAsked = false;
+    const t = task();
+    $('screen').innerHTML = `<div class="card"><h2>${t.icon} ${t.title}</h2><p>${t.desc}</p>
+      <p class="muted">${t.guide}</p><div class="chips">${t.elements.map(e => `<span class="chip">${e.name}</span>`).join('')}</div></div>
+      <div class="card"><h3>영어로 써 봐요</h3>
+      <textarea id="ta" placeholder="여기에 영어로 써요."></textarea>
+      <div class="btns"><button onclick="App.loadDraft()">📄 예시 초고 불러오기</button>
+      <button class="primary" onclick="App.submitDraft()">다 썼어요 →</button></div><div id="wmsg"></div></div>`;
+    const ta = $('ta'); ta.value = S.text; ta.oninput = () => { S.text = ta.value; save(); };
+  }
+  function loadDraft(){
+    if (S.text.trim() && !confirmReplace()) return;
+    S.text = task().draft; save(); $('ta').value = S.text;
+    $('wmsg').innerHTML = `<div class="msg info">예시 초고를 불러왔어요. 이 글을 고쳐 보는 연습을 해요.</div>`;
+  }
+  let replaceAsked = false;
+  function confirmReplace(){
+    if (replaceAsked) return true;
+    replaceAsked = true;
+    $('wmsg').innerHTML = `<div class="msg warn">쓰던 글이 지워져요. 그래도 불러오려면 버튼을 한 번 더 눌러요.</div>`;
+    return false;
+  }
+  function submitDraft(){
+    const words = (S.text.match(/[A-Za-z]+/g) || []).length;
+    if (words < 5) { $('wmsg').innerHTML = `<div class="msg warn">조금만 더 써 볼까요? 영어 단어를 5개 이상 써요.</div>`; return; }
+    S.draft = S.text;
+    const res = Engine.checkContent(task(), S.text);
+    S.draftMissing = res.filter(r => !r.ok).map(r => r.id);
+    S.content = res; S.contentHint = {}; S.formFirst = null; S.dismissed = []; S.errHint = {}; S.sel = null; S.formErrs = null;
+    go('content');
+  }
+
+  /* ③ 내용 점검 */
+  function content(){
+    const t = task(); const res = S.content || Engine.checkContent(t, S.text);
+    const miss = res.filter(r => !r.ok).length;
+    const box = t.elements.map(el => {
+      const ok = res.find(r => r.id === el.id).ok; const lv = S.contentHint[el.id] || 0;
+      const labels = ['💬 질문', '🔑 단서', '📝 예시'];
+      return `<div class="el ${ok ? 'ok' : ''}"><div class="top">${ok ? '✅' : '⬜'} ${el.name}
+        <span class="muted" style="font-weight:400">${ok ? '들어 있어요' : '아직 없어요'}</span></div>
+        ${ok ? '' : el.hints.slice(0, lv).map((h, i) => `<div class="hint ${i === 2 ? 'ex' : ''}"><b>${labels[i]}</b> ${esc(h)}</div>`).join('') +
+          (lv < 3 ? `<div class="btns" style="margin-top:8px"><button class="small" onclick="App.cHint('${el.id}')">${labels[lv]} 보기</button></div>` : '')}
+      </div>`;
+    }).join('');
+    $('screen').innerHTML = `<div class="grid2">
+      <div><div class="card"><h2>내용 점검</h2><p class="muted">글에 꼭 들어가야 할 내용이 있는지 봐요. 지금은 문법은 신경 쓰지 않아도 돼요.</p>${box}
+        ${miss ? `<div class="msg info">빠진 내용이 ${miss}개 있어요. 힌트를 하나씩 열어 보고 직접 써 넣어요.</div>`
+               : `<div class="msg good">🎉 필요한 내용이 모두 들어 있어요!</div>`}</div></div>
+      <div><div class="card panel"><h3>내 글 고치기</h3><textarea id="ta"></textarea>
+        <div class="btns"><button class="primary" onclick="App.cCheck()">다시 확인하기</button>
+        <button onclick="App.toForm(${miss})" ${miss ? '' : 'style="display:none"'}>그래도 넘어가기</button>
+        <button class="primary" onclick="App.toForm(0)" ${miss ? 'style="display:none"' : ''}>형식 점검으로 가기 →</button></div>
+        <div id="cmsg"></div></div></div></div>`;
+    const ta = $('ta'); ta.value = S.text; ta.oninput = () => { S.text = ta.value; save(); };
+  }
+  function cHint(id){ S.contentHint[id] = Math.min(3, (S.contentHint[id] || 0) + 1); save(); content(); }
+  function cCheck(){
+    const before = S.content ? S.content.filter(r => !r.ok).length : 0;
+    S.content = Engine.checkContent(task(), S.text); save(); content();
+    const now = S.content.filter(r => !r.ok).length;
+    if (now < before) $('cmsg').innerHTML = `<div class="msg good">좋아요! 내용을 ${before - now}개 더 채웠어요.</div>`;
+    else if (now) $('cmsg').innerHTML = `<div class="msg warn">아직 빠진 내용이 있어요. 왼쪽 힌트를 열어 봐요.</div>`;
+  }
+  function toForm(miss){
+    if (miss && !toForm.asked) { toForm.asked = true; $('cmsg').innerHTML = `<div class="msg warn">아직 빠진 내용이 ${miss}개 있어요. 그래도 넘어가려면 한 번 더 눌러요.</div>`; return; }
+    toForm.asked = false; S.content = Engine.checkContent(task(), S.text); go('form');
+  }
+
+  /* ④ 형식 점검 */
+  function visibleErrs(text){ return Engine.checkForm(text).filter(e => !S.dismissed.includes(e.key)); }
+  function form(){
+    if (S.formErrs === null || S.checkedText === null) { S.formErrs = visibleErrs(S.text); S.checkedText = S.text; }
+    if (S.formFirst === null) S.formFirst = S.formErrs.length;
+    save();
+    const errs = S.formErrs, text = S.checkedText;
+    let html = '', pos = 0;
+    errs.forEach((er, i) => {
+      html += esc(text.slice(pos, er.s));
+      const c = Engine.TYPES[er.type].color, sel = S.sel === er.key ? ' sel' : '';
+      if (er.e === er.s) html += `<span class="gap${sel}" style="border-color:${c}" title="${Engine.TYPES[er.type].name}" onclick="App.pickErr(${i})"></span>`;
+      else html += `<span class="mk${er.e - er.s <= 2 ? ' short' : ''}${sel}" style="text-decoration-color:${c}" onclick="App.pickErr(${i})">${esc(text.slice(er.s, er.e))}</span>`;
+      pos = er.e;
+    });
+    html += esc(text.slice(pos));
+    const types = [...new Set(errs.map(e => e.type))];
+    const cur = errs.find(e => e.key === S.sel);
+    let panel = `<p class="muted">밑줄 친 곳을 누르면 힌트가 나와요.</p>`;
+    if (cur) {
+      const h = Engine.hints(cur), lv = S.errHint[cur.key] || 1, ty = Engine.TYPES[cur.type];
+      const labels = ['① 오류 유형', '② 힌트', '③ 예시'];
+      panel = `<div><span class="tag" style="background:${ty.color}">${ty.name}</span>
+        <span class="muted"> “${esc(cur.text || '글 끝')}”</span></div>
+        ${h.slice(0, lv).map((x, i) => `<div class="hint ${i === 2 ? 'ex' : ''}"><b>${labels[i]}</b><br>${esc(x)}</div>`).join('')}
+        <div class="btns">${lv < 3 ? `<button class="small" onclick="App.eHint()">${labels[lv]} 보기</button>` : ''}
+        <button class="small" onclick="App.dismiss()">이건 맞게 쓴 것 같아요</button></div>`;
+    }
+    $('screen').innerHTML = `<div class="grid2">
+      <div><div class="card"><h2>형식 점검</h2>
+        <p class="muted">밑줄은 고칠 곳이에요. 정답은 알려 주지 않으니 힌트를 보고 아래 칸에서 직접 고쳐요.</p>
+        ${errs.length ? `<div class="msg info">고칠 곳이 ${errs.length}개 있어요.</div>` : `<div class="msg good">🎉 고칠 곳이 없어요! 비교 화면으로 가 봐요.</div>`}
+        ${S.lastFixed ? `<div class="msg good">${S.lastFixed}</div>` : ''}
+        <div class="legend">${types.map(t => `<span style="--c:${Engine.TYPES[t].color}">${Engine.TYPES[t].name}</span>`).join('')}</div>
+        <div class="view" id="view">${html}</div>
+        <h3 style="margin-top:16px">내 글 고치기</h3><textarea id="ta"></textarea>
+        <div class="btns"><button class="primary" onclick="App.fCheck()">다시 확인하기</button>
+        <button onclick="App.toCompare()" ${errs.length ? '' : 'class="primary"'}>${errs.length ? '다 고쳤어요' : '비교하러 가기 →'}</button>
+        <button onclick="App.back('content')">← 내용 점검</button></div><div id="fmsg"></div></div></div>
+      <div><div class="card panel"><h3>힌트</h3>${panel}</div></div></div>`;
+    const ta = $('ta'); ta.value = S.text;
+    ta.oninput = () => { S.text = ta.value; save(); $('view').classList.toggle('stale', S.text !== S.checkedText);
+      $('fmsg').innerHTML = S.text !== S.checkedText ? `<div class="msg info">고쳤다면 ‘다시 확인하기’를 눌러요.</div>` : ''; };
+    if (S.text !== S.checkedText) ta.oninput();
+  }
+  function pickErr(i){ const er = S.formErrs[i]; S.sel = er.key; if (!S.errHint[er.key]) S.errHint[er.key] = 1; save(); form(); }
+  function eHint(){ S.errHint[S.sel] = Math.min(3, (S.errHint[S.sel] || 1) + 1); save(); form(); }
+  function dismiss(){ if (S.sel) S.dismissed.push(S.sel); S.formFirst = Math.max(0, S.formFirst - 1); S.sel = null; S.formErrs = visibleErrs(S.checkedText); save(); form(); }
+  function fCheck(){
+    const before = S.formErrs.length;
+    S.formErrs = visibleErrs(S.text); S.checkedText = S.text;
+    const now = S.formErrs.length;
+    S.lastFixed = now < before ? `잘했어요! ${before - now}개 고쳤어요.` : now > before ? `새로 확인할 곳이 ${now - before}개 생겼어요.` : (now ? '아직 그대로예요. 힌트를 한 단계 더 열어 볼까요?' : '');
+    if (!S.formErrs.some(e => e.key === S.sel)) S.sel = null;
+    save(); form();
+  }
+  function toCompare(){
+    if (S.text !== S.checkedText) fCheck();
+    if (S.formErrs.length && !toCompare.asked) { toCompare.asked = true;
+      $('fmsg').innerHTML = `<div class="msg warn">아직 밑줄이 ${S.formErrs.length}개 남았어요. 그래도 넘어가려면 한 번 더 눌러요.</div>`; return; }
+    toCompare.asked = false; S.lastFixed = null; go('compare');
+  }
+  function back(stage){ S.lastFixed = null; if (stage === 'content') S.content = Engine.checkContent(task(), S.text); go(stage); }
+
+  /* ⑤ 비교 */
+  function compare(){
+    const d = Engine.diffTokens(S.draft || '', S.text);
+    const paint = (src, toks, mark) => { let h = '', p = 0;
+      toks.forEach(t => { h += esc(src.slice(p, t.s)); const w = esc(src.slice(t.s, t.e)); h += t.st === mark ? `<span class="${mark}">${w}</span>` : w; p = t.e; });
+      return h + esc(src.slice(p)); };
+    const isWord = t => /[A-Za-z0-9]/.test(t.w);
+    const added = d.b.filter(t => t.st === 'add' && isWord(t)).length, deleted = d.a.filter(t => t.st === 'del' && isWord(t)).length;
+    const nowRes = Engine.checkContent(task(), S.text);
+    const filled = S.draftMissing.filter(id => nowRes.find(r => r.id === id).ok).length;
+    const remain = visibleErrs(S.text).length, fixed = Math.max(0, (S.formFirst || 0) - remain);
+    $('screen').innerHTML = `<div class="card"><h2>초고와 최종 글 비교</h2>
+      <p class="muted"><span style="background:#b2f2bb;padding:0 4px;border-radius:3px">초록색</span>은 새로 넣은 부분,
+      <span style="color:#c92a2a;text-decoration:line-through;background:#ffe3e3;padding:0 4px;border-radius:3px">빨간 줄</span>은 지운 부분이에요.</p>
+      <div class="stats"><div class="stat"><b>${added}</b>추가한 단어</div><div class="stat"><b>${deleted}</b>지운 단어</div>
+      <div class="stat"><b>${filled} / ${S.draftMissing.length}</b>채운 내용</div><div class="stat"><b>${fixed}</b>고친 형식 오류</div></div>
+      ${remain ? `<div class="msg warn">아직 확인할 곳이 ${remain}개 남아 있어요. 형식 점검으로 돌아가 볼 수 있어요.</div>` : `<div class="msg good">🎉 끝까지 스스로 고쳐 썼어요. 정말 잘했어요!</div>`}</div>
+      <div class="grid2"><div class="card"><h3>📄 초고</h3><div class="cmp">${paint(S.draft || '', d.a, 'del')}</div></div>
+      <div class="card"><h3>✨ 최종 글</h3><div class="cmp">${paint(S.text, d.b, 'add')}</div></div></div>
+      <div class="btns"><button onclick="App.back('form')">← 형식 점검</button>
+      <button onclick="App.restart()">처음부터 다시 쓰기</button><button class="primary" onclick="App.home()">다른 과업 하기</button></div>`;
+  }
+  function restart(){ if (!restart.asked) { restart.asked = true; setTimeout(() => restart.asked = false, 4000);
+      alertBar('지금까지 쓴 글이 지워져요. 다시 쓰려면 3초 안에 한 번 더 눌러요.'); return; }
+    restart.asked = false; S = fresh(S.taskId); save(); render(); }
+  function alertBar(m){ const d = document.createElement('div'); d.className = 'msg warn'; d.textContent = m; $('screen').appendChild(d); }
+
+  return { home, start, loadDraft, submitDraft, cHint, cCheck, toForm, pickErr, eHint, dismiss, fCheck, toCompare, back, restart, render };
+})();
+App.render();
 </script>
 </body>
 </html>
